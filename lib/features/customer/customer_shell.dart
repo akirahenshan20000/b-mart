@@ -570,7 +570,7 @@ class _CustomerHomeState extends ConsumerState<CustomerHome> {
         ],
         const SizedBox(height: 14),
         Row(children: [
-          const Expanded(child: Text('Jelajahi Kategori', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800))),
+          const Expanded(child: Text('Jelajahi Kategori', style: TextStyle(color: Color(0xFFF4F8FF), fontSize: 17, fontWeight: FontWeight.w800))),
           TextButton(
             onPressed: _category == null ? null : () {
               _category = null;
@@ -614,7 +614,7 @@ class _CustomerHomeState extends ConsumerState<CustomerHome> {
         ),
         const SizedBox(height: 12),
         Row(children: [
-          const Expanded(child: Text('Produk UMKM Lokal', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900))),
+          const Expanded(child: Text('Produk UMKM Lokal', style: TextStyle(color: Color(0xFFF4F8FF), fontSize: 19, fontWeight: FontWeight.w900))),
           if (loading)
             const SizedBox.square(dimension: 15, child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF075CD1)))
           else
@@ -640,7 +640,7 @@ class _CustomerHomeState extends ConsumerState<CustomerHome> {
         if (loading) ...[
           const Padding(
             padding: EdgeInsets.fromLTRB(2, 4, 2, 10),
-            child: Text('Memuat katalog dari server…', style: TextStyle(color: Color(0xFF6B6265), fontSize: 12)),
+            child: Text('Memuat katalog dari server…', style: TextStyle(color: Color(0xFFA9BDD4), fontSize: 12)),
           ),
           _catalogLoadingGrid(),
         ] else if (error != null)
@@ -774,7 +774,7 @@ class _CustomerHomeState extends ConsumerState<CustomerHome> {
     );
     return Theme(
       data: storefrontTheme,
-      child: ColoredBox(
+      child: Material(
         color: const Color(0xFF08182D),
         child: RefreshIndicator(
           onRefresh: _refresh,
@@ -881,7 +881,11 @@ class _CategoryTile extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
-          style: TextStyle(fontSize: 11, fontWeight: selected ? FontWeight.w800 : FontWeight.w500)),
+          style: TextStyle(
+            color: selected ? const Color(0xFFE6BD6B) : const Color(0xFFF4F8FF),
+            fontSize: 11,
+            fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
+          )),
       ]),
     ),
   );
