@@ -137,7 +137,8 @@ Future<void> _openStorefrontPage(
   try {
     final api = Uri.parse(apiBase);
     final path = api.path.replaceFirst(RegExp(r'/api/v1/?$'), '');
-    if (api.scheme != 'https' || api.host.isEmpty || path == api.path) {
+    final localDebug = kDebugMode && api.scheme == 'http' && api.host == '10.0.2.2';
+    if ((!localDebug && api.scheme != 'https') || api.host.isEmpty || path == api.path) {
       throw const FormatException('Alamat situs tidak valid');
     }
     final site = api.replace(path: '$path/$page', query: '', fragment: fragment);
