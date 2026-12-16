@@ -41,6 +41,22 @@ else:
 
 manifest.write_text(text, encoding='utf-8')
 
+# Only this test branch's debug variant can reach the emulator's host loopback.
+debug_dir = manifest.parents[1] / 'debug'
+debug_res = debug_dir / 'res' / 'xml'
+debug_res.mkdir(parents=True, exist_ok=True)
+(debug_dir / 'AndroidManifest.xml').write_text('''<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application android:networkSecurityConfig="@xml/xampp_debug_network" />
+</manifest>
+''', encoding='utf-8')
+(debug_res / 'xampp_debug_network.xml').write_text('''<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+    <domain-config cleartextTrafficPermitted="true">
+        <domain>10.0.2.2</domain>
+    </domain-config>
+</network-security-config>
+''', encoding='utf-8')
+
 # Flutter recreates the Android folder in CI. Keep launch branding deterministic
 # by patching the generated Android launch theme at build time.
 res = Path('android/app/src/main/res')

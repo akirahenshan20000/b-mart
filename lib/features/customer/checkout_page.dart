@@ -367,7 +367,7 @@ class _CustomerCheckoutPageState extends ConsumerState<CustomerCheckoutPage> {
                             ? _checkoutNumber((_rates[_selectedRateIndex] as Map)['cost'])
                             : 0
                       )),
-                      style: const TextStyle(fontWeight: FontWeight.w900, color: Color(0xFFD20A2E)),
+                      style: const TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF075CD1)),
                     ),
                   ]),
                   const SizedBox(height: 6),
@@ -612,7 +612,7 @@ class _OrderCreatedView extends StatelessWidget {
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const Icon(Icons.receipt_long_rounded, size: 64, color: Color(0xFFD20A2E)),
+          const Icon(Icons.receipt_long_rounded, size: 64, color: Color(0xFF075CD1)),
           const SizedBox(height: 16),
           const Text('Pesanan tercatat di server', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900), textAlign: TextAlign.center),
           const SizedBox(height: 8),
@@ -656,7 +656,7 @@ class _CheckoutError extends StatelessWidget {
     child: Padding(
       padding: const EdgeInsets.all(26),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-        const Icon(Icons.cloud_off_outlined, size: 48, color: Color(0xFFD20A2E)),
+        const Icon(Icons.cloud_off_outlined, size: 48, color: Color(0xFF075CD1)),
         const SizedBox(height: 12),
         Text(message, textAlign: TextAlign.center),
         const SizedBox(height: 12),
@@ -676,7 +676,7 @@ class _CheckoutNotice extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 12),
     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Icon(icon, color: const Color(0xFFD20A2E)),
+      Icon(icon, color: const Color(0xFF075CD1)),
       const SizedBox(width: 10),
       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),

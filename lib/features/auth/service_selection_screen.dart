@@ -20,13 +20,13 @@ class WelcomeSplashScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
-      backgroundColor: const Color(0xFF17090D),
+      backgroundColor: const Color(0xFF08182D),
       body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFF12080B), Color(0xFF360610), Color(0xFF85001C)],
+            colors: [Color(0xFF08182D), Color(0xFF0E223D), Color(0xFF15345B)],
             stops: [0, .55, 1],
           ),
         ),
@@ -83,7 +83,7 @@ class WelcomeSplashScreen extends ConsumerWidget {
                       TextSpan(
                         children: [
                           TextSpan(text: 'Bersolek', style: TextStyle(color: Colors.white)),
-                          TextSpan(text: 'Mart', style: TextStyle(color: Color(0xFFFF405D))),
+                          TextSpan(text: 'Mart', style: TextStyle(color: Color(0xFFE6BD6B))),
                         ],
                       ),
                       style: TextStyle(fontSize: 38, height: 1, fontWeight: FontWeight.w900, letterSpacing: -1.2),
@@ -179,7 +179,7 @@ class ServiceSelectionScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F4F4),
+      backgroundColor: const Color(0xFFF0F5FA),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
@@ -190,7 +190,7 @@ class ServiceSelectionScreen extends ConsumerWidget {
                 padding: const EdgeInsets.fromLTRB(20, 20, 20, 22),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [Color(0xFF211216), Color(0xFF7E001A), Color(0xFFD20A2E)],
+                    colors: [Color(0xFF08182D), Color(0xFF15345B), Color(0xFF075CD1)],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -225,7 +225,7 @@ class ServiceSelectionScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: 26),
-              const Text('Pilih layanan', style: TextStyle(fontSize: 28, height: 1.08, fontWeight: FontWeight.w900, letterSpacing: -.7, color: Color(0xFF171113))),
+              const Text('Pilih layanan', style: TextStyle(fontSize: 28, height: 1.08, fontWeight: FontWeight.w900, letterSpacing: -.7, color: Color(0xFF0E223D))),
               const SizedBox(height: 7),
               const Text('Pilih sesuai kebutuhanmu. Akun dan akses tetap ditentukan oleh server.',
                 style: TextStyle(color: Color(0xFF6B6265), height: 1.45, fontSize: 13)),
@@ -234,7 +234,7 @@ class ServiceSelectionScreen extends ConsumerWidget {
                 icon: Icons.shopping_bag_rounded,
                 title: 'Belanja',
                 subtitle: 'Jelajahi produk UMKM, atur keranjang, dan pantau pesanan.',
-                accent: const Color(0xFFD20A2E),
+                accent: const Color(0xFF075CD1),
                 tag: 'UNTUK PEMBELI',
                 onTap: () {
                   ref.read(authControllerProvider.notifier).clearError();
@@ -246,7 +246,7 @@ class ServiceSelectionScreen extends ConsumerWidget {
                 icon: Icons.delivery_dining_rounded,
                 title: 'Driver',
                 subtitle: 'Kelola penugasan, navigasi, dan proses pengantaran.',
-                accent: const Color(0xFF171113),
+                accent: const Color(0xFF0E223D),
                 tag: 'UNTUK KURIR',
                 onTap: () {
                   ref.read(authControllerProvider.notifier).clearError();
@@ -322,7 +322,7 @@ class _ServiceCard extends StatelessWidget {
                   children: [
                     Text(tag, style: TextStyle(fontSize: 9, letterSpacing: .8, color: accent, fontWeight: FontWeight.w900)),
                     const SizedBox(height: 4),
-                    Text(title, style: const TextStyle(fontSize: 21, height: 1.1, fontWeight: FontWeight.w900, color: Color(0xFF171113))),
+                    Text(title, style: const TextStyle(fontSize: 21, height: 1.1, fontWeight: FontWeight.w900, color: Color(0xFF0E223D))),
                     const SizedBox(height: 5),
                     Text(subtitle, style: const TextStyle(color: Color(0xFF6B6265), fontSize: 12, height: 1.4)),
                   ],

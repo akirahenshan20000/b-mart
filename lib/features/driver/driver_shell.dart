@@ -1618,7 +1618,10 @@ class _DriverMapPageState extends State<DriverMapPage> {
                   ),
               ],
             ),
+            // Keep attribution compatible with the supported flutter_map 8.3 series.
+            // ignore: deprecated_member_use
             RichAttributionWidget(
+              // ignore: deprecated_member_use
               attributions: const [TextSourceAttribution('OpenStreetMap contributors')],
             ),
           ],

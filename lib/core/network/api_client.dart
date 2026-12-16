@@ -61,9 +61,12 @@ class ApiClient {
 
   final SecureStore _store;
 
-  static const defaultBaseUrl = 'https://bersolekmart.com/api/v1';
+  static const defaultBaseUrl = kDebugMode
+      ? 'http://10.0.2.2/bersolekmart/api/v1'
+      : 'https://bersolekmart.com/api/v1';
 
   Future<String> baseUrl() async {
+    if (kDebugMode) return defaultBaseUrl;
     final saved = await _store.readBaseUrl();
     if (saved == null || saved.trim().isEmpty) return defaultBaseUrl;
     final normalized = _normalize(saved);
