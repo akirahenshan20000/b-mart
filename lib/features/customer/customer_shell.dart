@@ -190,7 +190,7 @@ class _CustomerShellState extends ConsumerState<CustomerShell> {
         foregroundColor: Colors.white,
         surfaceTintColor: Colors.transparent,
         systemOverlayStyle: SystemUiOverlayStyle.light,
-        toolbarHeight: 64,
+        toolbarHeight: 54,
         elevation: 0,
         scrolledUnderElevation: 0,
         flexibleSpace: const SizedBox.expand(child: DecoratedBox(
@@ -216,8 +216,14 @@ class _CustomerShellState extends ConsumerState<CustomerShell> {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('BersolekMart', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: -.3)),
-                Text('Marketplace lokal · Kota Probolinggo', style: TextStyle(fontSize: 10, color: Colors.white70)),
+                Text.rich(
+                  TextSpan(children: [
+                    TextSpan(text: 'Bersolek'),
+                    TextSpan(text: 'Mart', style: TextStyle(color: Color(0xFFE6BD6B))),
+                  ]),
+                  style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, letterSpacing: -.4),
+                ),
+                Text('Kota Probolinggo', style: TextStyle(fontSize: 10, color: Color(0xFFA9BDD4))),
               ],
             ),
           ],
@@ -526,7 +532,7 @@ class _CustomerHomeState extends ConsumerState<CustomerHome> {
           onChanged: _scheduleSearch,
           onSubmitted: (_) => _reload(),
           decoration: InputDecoration(
-            hintText: 'Cari produk, toko, atau kategori…',
+            hintText: 'Cari produk atau toko',
             prefixIcon: const Icon(Icons.search_rounded),
             suffixIcon: IconButton(
               tooltip: 'Cari',
@@ -534,8 +540,12 @@ class _CustomerHomeState extends ConsumerState<CustomerHome> {
               onPressed: _reload,
             ),
             filled: true,
-            fillColor: Colors.white,
-            contentPadding: const EdgeInsets.symmetric(vertical: 14),
+            fillColor: const Color(0xFF15345B),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(16),
+              borderSide: const BorderSide(color: Color(0xFF2A405D)),
+            ),
+            contentPadding: const EdgeInsets.symmetric(vertical: 11),
           ),
         ),
         const SizedBox(height: 12),
@@ -560,7 +570,7 @@ class _CustomerHomeState extends ConsumerState<CustomerHome> {
         ],
         const SizedBox(height: 14),
         Row(children: [
-          const Expanded(child: Text('Kategori', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900))),
+          const Expanded(child: Text('Jelajahi Kategori', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800))),
           TextButton(
             onPressed: _category == null ? null : () {
               _category = null;
@@ -570,7 +580,7 @@ class _CustomerHomeState extends ConsumerState<CustomerHome> {
           ),
         ]),
         SizedBox(
-          height: 82,
+          height: 75,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: categories.length + 1,
@@ -608,7 +618,7 @@ class _CustomerHomeState extends ConsumerState<CustomerHome> {
           if (loading)
             const SizedBox.square(dimension: 15, child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF075CD1)))
           else
-            Text(error != null ? '—' : '${items.length} produk', style: const TextStyle(color: Colors.black54, fontSize: 11)),
+            Text(error != null ? '—' : '${items.length} produk', style: const TextStyle(color: Color(0xFFA9BDD4), fontSize: 11)),
           const SizedBox(width: 2),
           PopupMenuButton<String>(
             tooltip: 'Urutkan produk',
@@ -675,9 +685,9 @@ class _CustomerHomeState extends ConsumerState<CustomerHome> {
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: items.length,
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              childAspectRatio: .73,
+            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+              maxCrossAxisExtent: 220,
+              childAspectRatio: .81,
               crossAxisSpacing: 10,
               mainAxisSpacing: 10,
             ),
@@ -697,33 +707,46 @@ class _CustomerHomeState extends ConsumerState<CustomerHome> {
                 ),
                 child: Card(
                   clipBehavior: Clip.antiAlias,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    side: const BorderSide(color: Color(0xFF2A405D)),
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      AspectRatio(
-                        aspectRatio: 1.30,
+                      Expanded(
                         child: Hero(
                           tag: 'product-${product['id']}',
                           child: ProductImageView(path: image, apiBase: apiBase),
                         ),
                       ),
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(9, 8, 9, 9),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(readableApiValue(product['name'], fallback: 'Produk'), maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(fontWeight: FontWeight.w800, height: 1.2)),
-                              const Spacer(),
-                              Text(formatRupiah(price), maxLines: 1, overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(color: Color(0xFF075CD1), fontWeight: FontWeight.w900, fontSize: 15)),
-                              const SizedBox(height: 3),
-                              Text(readableApiValue(product['store_name'], fallback: 'Toko UMKM'), maxLines: 1,
-                                overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, color: Colors.black54)),
-                            ],
-                          ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(11, 8, 11, 10),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              readableApiValue(product['store_name'], fallback: 'Toko UMKM'),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: Color(0xFFA9BDD4), fontSize: 10),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              readableApiValue(product['name'], fallback: 'Produk'),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontWeight: FontWeight.w700, height: 1.2),
+                            ),
+                            const SizedBox(height: 5),
+                            Text(
+                              formatRupiah(price),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: Color(0xFFF8DE9D), fontWeight: FontWeight.w800, fontSize: 15),
+                            ),
+                          ],
                         ),
                       ),
                     ],
@@ -738,11 +761,28 @@ class _CustomerHomeState extends ConsumerState<CustomerHome> {
 
   @override
   Widget build(BuildContext context) {
-    return RefreshIndicator(
-      onRefresh: _refresh,
-      child: FutureBuilder<List<dynamic>>(
-        future: _future,
-        builder: (context, snapshot) => _buildHomeContent(snapshot),
+    final storefrontTheme = ThemeData(
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: const Color(0xFFE6BD6B),
+        brightness: Brightness.dark,
+      ).copyWith(
+        primary: const Color(0xFFE6BD6B),
+        surface: const Color(0xFF0E223D),
+        onSurface: const Color(0xFFF4F8FF),
+      ),
+      cardTheme: const CardThemeData(margin: EdgeInsets.zero),
+    );
+    return Theme(
+      data: storefrontTheme,
+      child: ColoredBox(
+        color: const Color(0xFF08182D),
+        child: RefreshIndicator(
+          onRefresh: _refresh,
+          child: FutureBuilder<List<dynamic>>(
+            future: _future,
+            builder: (context, snapshot) => _buildHomeContent(snapshot),
+          ),
+        ),
       ),
     );
   }
@@ -833,11 +873,11 @@ class _CategoryTile extends StatelessWidget {
         Container(
           width: 54, height: 54,
           decoration: BoxDecoration(
-            color: selected ? const Color(0xFFDCEEFF) : Colors.white,
+            color: selected ? const Color(0xFF2A405D) : const Color(0xFF15345B),
             borderRadius: BorderRadius.circular(17),
-            border: Border.all(color: selected ? const Color(0xFF075CD1) : const Color(0xFFECE4E5)),
+            border: Border.all(color: selected ? const Color(0xFFE6BD6B) : const Color(0xFF2A405D)),
           ),
-          child: Icon(icon, color: const Color(0xFF075CD1), size: 26),
+          child: Icon(icon, color: selected ? const Color(0xFFE6BD6B) : const Color(0xFF38BDF8), size: 23),
         ),
         const SizedBox(height: 6),
         Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
