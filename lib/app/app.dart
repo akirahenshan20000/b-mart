@@ -32,25 +32,25 @@ class BersolekMartApp extends ConsumerWidget {
       theme: ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFFD20A2E),
+          seedColor: const Color(0xFF075CD1),
           brightness: Brightness.light,
         ).copyWith(
-          primary: const Color(0xFFD20A2E),
+          primary: const Color(0xFF075CD1),
           onPrimary: Colors.white,
           secondary: const Color(0xFF171717),
           surface: Colors.white,
         ),
-        scaffoldBackgroundColor: const Color(0xFFF7F4F4),
+        scaffoldBackgroundColor: const Color(0xFFF0F5FA),
         dividerColor: const Color(0xFFECE1E3),
         appBarTheme: const AppBarTheme(
           centerTitle: false,
-          backgroundColor: Color(0xFF171113),
+          backgroundColor: Color(0xFF0E223D),
           foregroundColor: Colors.white,
           surfaceTintColor: Colors.transparent,
         ),
         navigationBarTheme: NavigationBarThemeData(
-          backgroundColor: const Color(0xFF171113),
-          indicatorColor: const Color(0xFFD20A2E),
+          backgroundColor: const Color(0xFF0E223D),
+          indicatorColor: const Color(0xFF075CD1),
           labelTextStyle: WidgetStateProperty.resolveWith((states) =>
             TextStyle(
               color: states.contains(WidgetState.selected) ? Colors.white : Colors.white70,
@@ -61,7 +61,7 @@ class BersolekMartApp extends ConsumerWidget {
         ),
         filledButtonTheme: FilledButtonThemeData(
           style: FilledButton.styleFrom(
-            backgroundColor: const Color(0xFFD20A2E),
+            backgroundColor: const Color(0xFF075CD1),
             foregroundColor: Colors.white,
             minimumSize: const Size(48, 48),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
@@ -146,7 +146,7 @@ class _SessionRestoreError extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.cloud_off_rounded, size: 52, color: Color(0xFFD20A2E)),
+                    const Icon(Icons.cloud_off_rounded, size: 52, color: Color(0xFF075CD1)),
                     const SizedBox(height: 16),
                     const Text(
                       'Sesi belum dapat diperiksa',
@@ -192,7 +192,7 @@ class _Splash extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFF13090B), Color(0xFF3A0610), Color(0xFF8E001E)],
+            colors: [Color(0xFF08182D), Color(0xFF0E223D), Color(0xFF15345B)],
           ),
         ),
         child: SafeArea(

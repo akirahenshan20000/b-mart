@@ -113,7 +113,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                     fit: BoxFit.contain,
                                     errorBuilder: (_, _, _) => const Icon(
                                       Icons.shopping_bag_rounded,
-                                      color: Color(0xFFD20A2E),
+                                      color: Color(0xFF075CD1),
                                       size: 32,
                                     ),
                                   ),
@@ -156,14 +156,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                 children: [
                                   Icon(
                                     _isDriver ? Icons.delivery_dining_rounded : Icons.shopping_bag_outlined,
-                                    color: const Color(0xFFD20A2E),
+                                    color: const Color(0xFF075CD1),
                                     size: 19,
                                   ),
                                   const SizedBox(width: 8),
                                   Text(
                                     _isDriver ? 'LAYANAN DRIVER' : 'LAYANAN BELANJA',
                                     style: const TextStyle(
-                                      color: Color(0xFFD20A2E),
+                                      color: Color(0xFF075CD1),
                                       fontSize: 11,
                                       fontWeight: FontWeight.w900,
                                       letterSpacing: 0.7,
