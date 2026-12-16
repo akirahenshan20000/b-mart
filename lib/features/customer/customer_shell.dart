@@ -580,7 +580,7 @@ class _CustomerHomeState extends ConsumerState<CustomerHome> {
           ),
         ]),
         SizedBox(
-          height: 75,
+          height: 66 + MediaQuery.textScalerOf(context).scale(17),
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: categories.length + 1,
