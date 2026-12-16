@@ -128,6 +128,29 @@ String resolveMediaUrl(String raw, String apiBase) {
   return Uri.encodeFull('$base/$relative');
 }
 
+Future<void> _openStorefrontPage(
+  BuildContext context,
+  String apiBase,
+  String page, {
+  String fragment = '',
+}) async {
+  try {
+    final api = Uri.parse(apiBase);
+    final path = api.path.replaceFirst(RegExp(r'/api/v1/?$'), '');
+    if (api.scheme != 'https' || api.host.isEmpty || path == api.path) {
+      throw const FormatException('Alamat situs tidak valid');
+    }
+    final site = api.replace(path: '$path/$page', query: '', fragment: fragment);
+    if (await launchUrl(site, mode: LaunchMode.externalApplication)) return;
+  } catch (_) {
+    // Let the user retry without leaving the current screen.
+  }
+  if (!context.mounted) return;
+  ScaffoldMessenger.of(context).showSnackBar(
+    const SnackBar(content: Text('Halaman BersolekMart tidak dapat dibuka.')),
+  );
+}
+
 class CustomerShell extends ConsumerStatefulWidget {
   const CustomerShell({super.key});
 
@@ -163,11 +186,11 @@ class _CustomerShellState extends ConsumerState<CustomerShell> {
 
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: const Color(0xFF8D001D),
+        backgroundColor: const Color(0xFF0E223D),
         foregroundColor: Colors.white,
         surfaceTintColor: Colors.transparent,
         systemOverlayStyle: SystemUiOverlayStyle.light,
-        toolbarHeight: 64,
+        toolbarHeight: 54,
         elevation: 0,
         scrolledUnderElevation: 0,
         flexibleSpace: const SizedBox.expand(child: DecoratedBox(
@@ -175,7 +198,7 @@ class _CustomerShellState extends ConsumerState<CustomerShell> {
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [Color(0xFF19070C), Color(0xFF8D001D), Color(0xFFE60025)],
+              colors: [Color(0xFF08182D), Color(0xFF0E223D), Color(0xFF15345B)],
             ),
           ),
         )),
@@ -193,8 +216,14 @@ class _CustomerShellState extends ConsumerState<CustomerShell> {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('BersolekMart', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: -.3)),
-                Text('Marketplace lokal · Kota Probolinggo', style: TextStyle(fontSize: 10, color: Colors.white70)),
+                Text.rich(
+                  TextSpan(children: [
+                    TextSpan(text: 'Bersolek'),
+                    TextSpan(text: 'Mart', style: TextStyle(color: Color(0xFFE6BD6B))),
+                  ]),
+                  style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, letterSpacing: -.4),
+                ),
+                Text('Kota Probolinggo', style: TextStyle(fontSize: 10, color: Color(0xFFA9BDD4))),
               ],
             ),
           ],
@@ -470,8 +499,8 @@ class _CustomerHomeState extends ConsumerState<CustomerHome> {
           Container(
             width: 58,
             height: 58,
-            decoration: BoxDecoration(color: const Color(0xFFFFE9ED), borderRadius: BorderRadius.circular(18)),
-            child: Icon(icon, size: 30, color: const Color(0xFFD20A2E)),
+            decoration: BoxDecoration(color: const Color(0xFFDCEEFF), borderRadius: BorderRadius.circular(18)),
+            child: Icon(icon, size: 30, color: const Color(0xFF075CD1)),
           ),
           const SizedBox(height: 12),
           Text(title, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 17)),
@@ -497,15 +526,13 @@ class _CustomerHomeState extends ConsumerState<CustomerHome> {
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(14, 8, 14, 18),
       children: [
-        _CmsHeroCarousel(slides: _heroSlides, apiBase: apiBase),
-        const SizedBox(height: 10),
         TextField(
           controller: _search,
           textInputAction: TextInputAction.search,
           onChanged: _scheduleSearch,
           onSubmitted: (_) => _reload(),
           decoration: InputDecoration(
-            hintText: 'Cari produk, toko, atau kategori…',
+            hintText: 'Cari produk atau toko',
             prefixIcon: const Icon(Icons.search_rounded),
             suffixIcon: IconButton(
               tooltip: 'Cari',
@@ -513,13 +540,37 @@ class _CustomerHomeState extends ConsumerState<CustomerHome> {
               onPressed: _reload,
             ),
             filled: true,
-            fillColor: Colors.white,
-            contentPadding: const EdgeInsets.symmetric(vertical: 14),
+            fillColor: const Color(0xFF15345B),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(16),
+              borderSide: const BorderSide(color: Color(0xFF2A405D)),
+            ),
+            contentPadding: const EdgeInsets.symmetric(vertical: 11),
           ),
         ),
+        const SizedBox(height: 12),
+        if (!hasFilter) ...[
+          _CmsHeroCarousel(slides: _heroSlides, apiBase: apiBase),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            children: [
+              OutlinedButton.icon(
+                onPressed: () => _openStorefrontPage(context, apiBase, 'reels'),
+                icon: const Icon(Icons.play_circle_outline),
+                label: const Text('Reels'),
+              ),
+              OutlinedButton.icon(
+                onPressed: () => _openStorefrontPage(context, apiBase, 'stores'),
+                icon: const Icon(Icons.storefront_outlined),
+                label: const Text('Toko UMKM'),
+              ),
+            ],
+          ),
+        ],
         const SizedBox(height: 14),
         Row(children: [
-          const Expanded(child: Text('Kategori', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900))),
+          const Expanded(child: Text('Jelajahi Kategori', style: TextStyle(color: Color(0xFFF4F8FF), fontSize: 17, fontWeight: FontWeight.w800))),
           TextButton(
             onPressed: _category == null ? null : () {
               _category = null;
@@ -529,7 +580,7 @@ class _CustomerHomeState extends ConsumerState<CustomerHome> {
           ),
         ]),
         SizedBox(
-          height: 82,
+          height: 66 + MediaQuery.textScalerOf(context).scale(17),
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: categories.length + 1,
@@ -563,11 +614,11 @@ class _CustomerHomeState extends ConsumerState<CustomerHome> {
         ),
         const SizedBox(height: 12),
         Row(children: [
-          const Expanded(child: Text('Produk UMKM Lokal', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900))),
+          const Expanded(child: Text('Produk UMKM Lokal', style: TextStyle(color: Color(0xFFF4F8FF), fontSize: 19, fontWeight: FontWeight.w900))),
           if (loading)
-            const SizedBox.square(dimension: 15, child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFFD20A2E)))
+            const SizedBox.square(dimension: 15, child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF075CD1)))
           else
-            Text(error != null ? '—' : '${items.length} produk', style: const TextStyle(color: Colors.black54, fontSize: 11)),
+            Text(error != null ? '—' : '${items.length} produk', style: const TextStyle(color: Color(0xFFA9BDD4), fontSize: 11)),
           const SizedBox(width: 2),
           PopupMenuButton<String>(
             tooltip: 'Urutkan produk',
@@ -589,7 +640,7 @@ class _CustomerHomeState extends ConsumerState<CustomerHome> {
         if (loading) ...[
           const Padding(
             padding: EdgeInsets.fromLTRB(2, 4, 2, 10),
-            child: Text('Memuat katalog dari server…', style: TextStyle(color: Color(0xFF6B6265), fontSize: 12)),
+            child: Text('Memuat katalog dari server…', style: TextStyle(color: Color(0xFFA9BDD4), fontSize: 12)),
           ),
           _catalogLoadingGrid(),
         ] else if (error != null)
@@ -634,9 +685,9 @@ class _CustomerHomeState extends ConsumerState<CustomerHome> {
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: items.length,
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              childAspectRatio: .73,
+            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+              maxCrossAxisExtent: 220,
+              childAspectRatio: .81,
               crossAxisSpacing: 10,
               mainAxisSpacing: 10,
             ),
@@ -656,33 +707,46 @@ class _CustomerHomeState extends ConsumerState<CustomerHome> {
                 ),
                 child: Card(
                   clipBehavior: Clip.antiAlias,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    side: const BorderSide(color: Color(0xFF2A405D)),
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      AspectRatio(
-                        aspectRatio: 1.30,
+                      Expanded(
                         child: Hero(
                           tag: 'product-${product['id']}',
                           child: ProductImageView(path: image, apiBase: apiBase),
                         ),
                       ),
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(9, 8, 9, 9),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(readableApiValue(product['name'], fallback: 'Produk'), maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(fontWeight: FontWeight.w800, height: 1.2)),
-                              const Spacer(),
-                              Text(formatRupiah(price), maxLines: 1, overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(color: Color(0xFFD20A2E), fontWeight: FontWeight.w900, fontSize: 15)),
-                              const SizedBox(height: 3),
-                              Text(readableApiValue(product['store_name'], fallback: 'Toko UMKM'), maxLines: 1,
-                                overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, color: Colors.black54)),
-                            ],
-                          ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(11, 8, 11, 10),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              readableApiValue(product['store_name'], fallback: 'Toko UMKM'),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: Color(0xFFA9BDD4), fontSize: 10),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              readableApiValue(product['name'], fallback: 'Produk'),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontWeight: FontWeight.w700, height: 1.2),
+                            ),
+                            const SizedBox(height: 5),
+                            Text(
+                              formatRupiah(price),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: Color(0xFFF8DE9D), fontWeight: FontWeight.w800, fontSize: 15),
+                            ),
+                          ],
                         ),
                       ),
                     ],
@@ -697,11 +761,28 @@ class _CustomerHomeState extends ConsumerState<CustomerHome> {
 
   @override
   Widget build(BuildContext context) {
-    return RefreshIndicator(
-      onRefresh: _refresh,
-      child: FutureBuilder<List<dynamic>>(
-        future: _future,
-        builder: (context, snapshot) => _buildHomeContent(snapshot),
+    final storefrontTheme = ThemeData(
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: const Color(0xFFE6BD6B),
+        brightness: Brightness.dark,
+      ).copyWith(
+        primary: const Color(0xFFE6BD6B),
+        surface: const Color(0xFF0E223D),
+        onSurface: const Color(0xFFF4F8FF),
+      ),
+      cardTheme: const CardThemeData(margin: EdgeInsets.zero),
+    );
+    return Theme(
+      data: storefrontTheme,
+      child: Material(
+        color: const Color(0xFF08182D),
+        child: RefreshIndicator(
+          onRefresh: _refresh,
+          child: FutureBuilder<List<dynamic>>(
+            future: _future,
+            builder: (context, snapshot) => _buildHomeContent(snapshot),
+          ),
+        ),
       ),
     );
   }
@@ -760,7 +841,7 @@ class _ImageFallback extends StatelessWidget {
         if (loading)
           const SizedBox.square(
             dimension: 22,
-            child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFFD20A2E)),
+            child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF075CD1)),
           )
         else
           const Icon(Icons.image_not_supported_outlined, size: 30, color: Color(0xFF89797D)),
@@ -792,15 +873,19 @@ class _CategoryTile extends StatelessWidget {
         Container(
           width: 54, height: 54,
           decoration: BoxDecoration(
-            color: selected ? const Color(0xFFFFE4E8) : Colors.white,
+            color: selected ? const Color(0xFF2A405D) : const Color(0xFF15345B),
             borderRadius: BorderRadius.circular(17),
-            border: Border.all(color: selected ? const Color(0xFFD20A2E) : const Color(0xFFECE4E5)),
+            border: Border.all(color: selected ? const Color(0xFFE6BD6B) : const Color(0xFF2A405D)),
           ),
-          child: Icon(icon, color: const Color(0xFFD20A2E), size: 26),
+          child: Icon(icon, color: selected ? const Color(0xFFE6BD6B) : const Color(0xFF38BDF8), size: 23),
         ),
         const SizedBox(height: 6),
         Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
-          style: TextStyle(fontSize: 11, fontWeight: selected ? FontWeight.w800 : FontWeight.w500)),
+          style: TextStyle(
+            color: selected ? const Color(0xFFE6BD6B) : const Color(0xFFF4F8FF),
+            fontSize: 11,
+            fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
+          )),
       ]),
     ),
   );
@@ -891,10 +976,10 @@ class _CustomerProductDetailPageState extends State<_CustomerProductDetailPage> 
     final image = (widget.product['image'] ?? '').toString();
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F4F4),
+      backgroundColor: const Color(0xFFF0F5FA),
       appBar: AppBar(
         backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF171113),
+        foregroundColor: const Color(0xFF0E223D),
         elevation: 0,
         title: const Text('Detail Produk', style: TextStyle(fontWeight: FontWeight.w900)),
       ),
@@ -934,7 +1019,7 @@ class _CustomerProductDetailPageState extends State<_CustomerProductDetailPage> 
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: const Text('PRODUK UMKM',
-                              style: TextStyle(color: Color(0xFFD20A2E), fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: .7)),
+                              style: TextStyle(color: Color(0xFF075CD1), fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: .7)),
                           ),
                           const Spacer(),
                           if (_outOfStock)
@@ -949,7 +1034,7 @@ class _CustomerProductDetailPageState extends State<_CustomerProductDetailPage> 
                         children: [
                           Expanded(child: Text(
                             formatRupiah(_price),
-                            style: const TextStyle(color: Color(0xFFD20A2E), fontSize: 25, fontWeight: FontWeight.w900),
+                            style: const TextStyle(color: Color(0xFF075CD1), fontSize: 25, fontWeight: FontWeight.w900),
                           )),
                           if (_price < _basePrice)
                             Padding(
@@ -962,7 +1047,7 @@ class _CustomerProductDetailPageState extends State<_CustomerProductDetailPage> 
                       const SizedBox(height: 12),
                       Row(
                         children: [
-                          const Icon(Icons.storefront_outlined, size: 19, color: Color(0xFFD20A2E)),
+                          const Icon(Icons.storefront_outlined, size: 19, color: Color(0xFF075CD1)),
                           const SizedBox(width: 8),
                           Expanded(child: Text(storeName, style: const TextStyle(fontWeight: FontWeight.w800))),
                         ],
@@ -1121,7 +1206,7 @@ class _CustomerCartState extends ConsumerState<CustomerCart> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: const Color(0xFFF7F4F4),
+    backgroundColor: const Color(0xFFF0F5FA),
     body: FutureBuilder<Map<String, dynamic>>(
       future: _future,
       builder: (context, snapshot) {
@@ -1151,7 +1236,7 @@ class _CustomerCartState extends ConsumerState<CustomerCart> {
                         color: const Color(0xFFFFE7EB),
                         borderRadius: BorderRadius.circular(28),
                       ),
-                      child: const Icon(Icons.shopping_basket_outlined, size: 44, color: Color(0xFFD20A2E)),
+                      child: const Icon(Icons.shopping_basket_outlined, size: 44, color: Color(0xFF075CD1)),
                     ),
                     const SizedBox(height: 18),
                     const Text('Keranjang masih kosong',
@@ -1203,7 +1288,7 @@ class _CustomerCartState extends ConsumerState<CustomerCart> {
                           const SizedBox(height: 4),
                           Text(readableApiValue(item['store_name'], fallback: 'UMKM Lokal'), style: const TextStyle(color: Colors.black54, fontSize: 12)),
                           const SizedBox(height: 7),
-                          Text(formatRupiah(price), style: const TextStyle(color: Color(0xFFD20A2E), fontWeight: FontWeight.w900)),
+                          Text(formatRupiah(price), style: const TextStyle(color: Color(0xFF075CD1), fontWeight: FontWeight.w900)),
                           const SizedBox(height: 8),
                           Row(children: [
                             IconButton(
@@ -1221,7 +1306,7 @@ class _CustomerCartState extends ConsumerState<CustomerCart> {
                             IconButton(
                               tooltip: 'Hapus produk',
                               onPressed: () => _remove(item),
-                              icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFD20A2E)),
+                              icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFF075CD1)),
                             ),
                           ]),
                         ])),
@@ -1379,7 +1464,7 @@ class _CmsHeroCarouselState extends State<_CmsHeroCarousel> {
               constraints: const BoxConstraints(minHeight: 172),
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(colors: [Color(0xFFD20A2E), Color(0xFF7D0018)], begin: Alignment.topLeft, end: Alignment.bottomRight),
+                gradient: const LinearGradient(colors: [Color(0xFF075CD1), Color(0xFF15345B)], begin: Alignment.topLeft, end: Alignment.bottomRight),
                 borderRadius: BorderRadius.circular(18)),
               child: Row(children: [
                 Expanded(flex: 6, child: Column(
@@ -1401,7 +1486,7 @@ class _CmsHeroCarouselState extends State<_CmsHeroCarousel> {
                       const SizedBox(height: 10),
                       Align(alignment: Alignment.centerLeft, child: TextButton(
                         style: TextButton.styleFrom(
-                          foregroundColor: const Color(0xFF7D0018), backgroundColor: Colors.white,
+                          foregroundColor: const Color(0xFF15345B), backgroundColor: Colors.white,
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), minimumSize: Size.zero,
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap),
                         onPressed: () => _openTarget(target),
@@ -1426,7 +1511,7 @@ class _CmsHeroCarouselState extends State<_CmsHeroCarousel> {
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 180), margin: const EdgeInsets.symmetric(horizontal: 3),
               width: selected ? 22 : 7, height: 7,
-              decoration: BoxDecoration(color: selected ? const Color(0xFFD20A2E) : const Color(0xFFD8C6CA), borderRadius: BorderRadius.circular(8))));
+              decoration: BoxDecoration(color: selected ? const Color(0xFF075CD1) : const Color(0xFFD8C6CA), borderRadius: BorderRadius.circular(8))));
         })),
       ],
     ]);
@@ -1487,8 +1572,8 @@ class _CustomerCategoriesState extends ConsumerState<CustomerCategories> {
                   contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
                   leading: Container(
                     width: 48, height: 48,
-                    decoration: BoxDecoration(color: const Color(0xFFFFE4E8), borderRadius: BorderRadius.circular(14)),
-                    child: Icon(_categoryIcon(name), color: const Color(0xFFD20A2E)),
+                    decoration: BoxDecoration(color: const Color(0xFFDCEEFF), borderRadius: BorderRadius.circular(14)),
+                    child: Icon(_categoryIcon(name), color: const Color(0xFF075CD1)),
                   ),
                   title: Text(name, style: const TextStyle(fontWeight: FontWeight.w800)),
                   subtitle: const Text('Lihat produk kategori ini'),
@@ -1542,10 +1627,10 @@ class _CustomerOrdersState extends ConsumerState<CustomerOrders> {
             onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
               builder: (_) => _CustomerOrderDetailPage(orderId: int.tryParse(order['id']?.toString() ?? '') ?? 0),
             )),
-            leading: const CircleAvatar(backgroundColor: Color(0xFFFFE4E8), child: Icon(Icons.receipt_long, color: Color(0xFFD20A2E))),
+            leading: const CircleAvatar(backgroundColor: Color(0xFFDCEEFF), child: Icon(Icons.receipt_long, color: Color(0xFF075CD1))),
             title: Text('${order['code'] ?? order['order_code'] ?? 'Pesanan'}', style: const TextStyle(fontWeight: FontWeight.w800)),
             subtitle: Text(readableApiValue(order['flow_state'] ?? order['status'])),
-            trailing: const Icon(Icons.chevron_right_rounded, color: Color(0xFFD20A2E)),
+            trailing: const Icon(Icons.chevron_right_rounded, color: Color(0xFF075CD1)),
           ));
         },
       );
@@ -1675,8 +1760,8 @@ class CustomerProfile extends ConsumerWidget {
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
         leading: Container(
           width: 44, height: 44,
-          decoration: BoxDecoration(color: const Color(0xFFFFE5E9), borderRadius: BorderRadius.circular(13)),
-          child: Icon(icon, color: const Color(0xFFD20A2E)),
+          decoration: BoxDecoration(color: const Color(0xFFDCEEFF), borderRadius: BorderRadius.circular(13)),
+          child: Icon(icon, color: const Color(0xFF075CD1)),
         ),
         title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
         subtitle: Text(subtitle),
@@ -1690,7 +1775,7 @@ class CustomerProfile extends ConsumerWidget {
         Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            gradient: const LinearGradient(colors: [Color(0xFFD20A2E), Color(0xFF7D0018)]),
+            gradient: const LinearGradient(colors: [Color(0xFF075CD1), Color(0xFF15345B)]),
             borderRadius: BorderRadius.circular(22),
           ),
           child: Row(children: [
@@ -1732,14 +1817,22 @@ class CustomerProfile extends ConsumerWidget {
         item(Icons.account_balance_outlined, 'Rekening', 'Informasi rekening yang tersedia pada akun',
           () => _openBanks(context)),
         const SizedBox(height: 8),
+        item(Icons.assignment_return_outlined, 'Retur dan refund',
+          'Buka situs BersolekMart untuk mengajukan atau melihat status',
+          () async {
+            final apiBase = await ref.read(apiClientProvider).baseUrl();
+            if (!context.mounted) return;
+            await _openStorefrontPage(context, apiBase, 'member/complaints', fragment: 'refunds');
+          }),
+        const SizedBox(height: 8),
         item(Icons.support_agent_outlined, 'Bantuan', 'Informasi bantuan BersolekMart',
           () => _open(context, 'Bantuan', Icons.support_agent_outlined, user, const [],
             'Untuk bantuan transaksi, gunakan kanal bantuan yang tersedia pada PWA BersolekMart.')),
         const SizedBox(height: 22),
         OutlinedButton.icon(
           style: OutlinedButton.styleFrom(
-            foregroundColor: const Color(0xFFD20A2E),
-            side: const BorderSide(color: Color(0xFFD20A2E)),
+            foregroundColor: const Color(0xFF075CD1),
+            side: const BorderSide(color: Color(0xFF075CD1)),
             padding: const EdgeInsets.symmetric(vertical: 15),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
           ),
@@ -1792,7 +1885,7 @@ class _CustomerAddressesPageState extends ConsumerState<CustomerAddressesPage> {
             child: Padding(
               padding: EdgeInsets.all(28),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
-                Icon(Icons.location_off_outlined, size: 52, color: Color(0xFFD20A2E)),
+                Icon(Icons.location_off_outlined, size: 52, color: Color(0xFF075CD1)),
                 SizedBox(height: 12),
                 Text('Belum ada alamat tersimpan.', style: TextStyle(fontWeight: FontWeight.w800)),
                 SizedBox(height: 6),
@@ -1816,7 +1909,7 @@ class _CustomerAddressesPageState extends ConsumerState<CustomerAddressesPage> {
             ].where((v) => v != null && v.toString().trim().isNotEmpty).join(', ');
             final isDefault = address['is_default']?.toString() == '1' || address['is_default'] == true;
             return Card(child: ListTile(
-              leading: const CircleAvatar(backgroundColor: Color(0xFFFFE5E9), child: Icon(Icons.location_on_outlined, color: Color(0xFFD20A2E))),
+              leading: const CircleAvatar(backgroundColor: Color(0xFFDCEEFF), child: Icon(Icons.location_on_outlined, color: Color(0xFF075CD1))),
               title: Row(children: [
                 Expanded(child: Text(label, style: const TextStyle(fontWeight: FontWeight.w900))),
                 if (isDefault) const Chip(label: Text('Utama'), visualDensity: VisualDensity.compact),
@@ -1871,7 +1964,7 @@ class _CustomerBankAccountsPageState extends ConsumerState<CustomerBankAccountsP
             child: Padding(
               padding: EdgeInsets.all(28),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
-                Icon(Icons.account_balance_outlined, size: 52, color: Color(0xFFD20A2E)),
+                Icon(Icons.account_balance_outlined, size: 52, color: Color(0xFF075CD1)),
                 SizedBox(height: 12),
                 Text('Belum ada rekening tersimpan.', style: TextStyle(fontWeight: FontWeight.w800)),
                 SizedBox(height: 6),
@@ -1891,7 +1984,7 @@ class _CustomerBankAccountsPageState extends ConsumerState<CustomerBankAccountsP
             final digits = accountNumber.replaceAll(RegExp(r'[^0-9]'), '');
             final maskedNumber = digits.length > 4 ? '•••• ${digits.substring(digits.length - 4)}' : accountNumber;
             return Card(child: ListTile(
-              leading: const CircleAvatar(backgroundColor: Color(0xFFFFE5E9), child: Icon(Icons.account_balance_outlined, color: Color(0xFFD20A2E))),
+              leading: const CircleAvatar(backgroundColor: Color(0xFFDCEEFF), child: Icon(Icons.account_balance_outlined, color: Color(0xFF075CD1))),
               title: Text(readableApiValue(account['bank_name'], fallback: 'Bank'), style: const TextStyle(fontWeight: FontWeight.w900)),
               subtitle: Text('${readableApiValue(account['account_name'], fallback: 'Pemilik rekening')}\n$maskedNumber'),
               trailing: isDefault ? const Chip(label: Text('Utama')) : null,
@@ -1943,7 +2036,7 @@ class _CustomerAccountDetailPage extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.all(28),
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  Icon(icon, size: 52, color: const Color(0xFFD20A2E)),
+                  Icon(icon, size: 52, color: const Color(0xFF075CD1)),
                   const SizedBox(height: 14),
                   Text(emptyText, textAlign: TextAlign.center, style: const TextStyle(height: 1.5)),
                 ]),
@@ -1982,7 +2075,7 @@ class _ErrorPanel extends StatelessWidget {
     child: Padding(
       padding: const EdgeInsets.all(24),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-        const Icon(Icons.cloud_off_rounded, size: 54, color: Color(0xFFD20A2E)),
+        const Icon(Icons.cloud_off_rounded, size: 54, color: Color(0xFF075CD1)),
         const SizedBox(height: 12),
         Text(message, textAlign: TextAlign.center),
         const SizedBox(height: 12),
